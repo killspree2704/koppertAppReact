@@ -1,0 +1,4 @@
+# Librería de terceros vendorizada (qrcode-generator, MIT)
+web/rifa/vendor/
+# Salida del empaquetador: es código generado
+web/rifa/rifa-una-sola-pagina.html

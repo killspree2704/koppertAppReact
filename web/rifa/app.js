@@ -405,13 +405,29 @@
     guardarArchivo('boletos-' + PREFIJO + '-' + SERIE + '.csv', blob);
   });
 
+  // Borrado en dos pasos: el primer clic pide confirmación en el propio botón.
+  var borradoPendiente = null;
+
+  function reponerBotonBorrar(boton) {
+    borradoPendiente = null;
+    boton.textContent = 'Borrar todo';
+    boton.classList.remove('peligro');
+  }
+
   $('btnBorrar').addEventListener('click', function () {
-    if (!window.confirm('¿Borrar todos los boletos guardados en este dispositivo? No se puede deshacer.')) {
+    var boton = $('btnBorrar');
+    if (borradoPendiente === null) {
+      boton.textContent = 'Confirmar borrado';
+      boton.classList.add('peligro');
+      borradoPendiente = setTimeout(function () { reponerBotonBorrar(boton); }, 6000);
       return;
     }
+    clearTimeout(borradoPendiente);
+    reponerBotonBorrar(boton);
     try { localStorage.removeItem(CLAVE); } catch (e) { /* nada que hacer */ }
     pintarAdmin();
-    $('resultadoSorteo').innerHTML = '';
+    $('resultadoSorteo').innerHTML =
+      '<div class="caja libre"><p>Se borraron los boletos de este dispositivo.</p></div>';
   });
 
   // ------------------------------------------------------------------
