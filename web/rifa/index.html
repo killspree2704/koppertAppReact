@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rifa Koppert</title>
+  <meta name="description" content="Registra tu número y obtén el folio de tu boleto de rifa." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23c8102e'/%3E%3Ctext x='16' y='23' font-size='20' font-family='monospace' font-weight='bold' text-anchor='middle' fill='%23fff'%3E%23%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Oswald:wght@400;500;600&family=Public+Sans:wght@400;600&display=swap" />
+  <link rel="stylesheet" href="estilos.css" />
+</head>
+<body>
+  <main class="envoltura">
+    <header class="cabecera">
+      <p class="etiqueta" id="etiquetaOrganizador">Koppert</p>
+      <h1 id="tituloRifa">Rifa</h1>
+      <p class="subtitulo">
+        <span id="infoPremio"></span>
+        <span class="separador" aria-hidden="true">·</span>
+        <span id="infoSorteo"></span>
+      </p>
+    </header>
+
+    <!-- ============ Vista: registro ============ -->
+    <section id="vistaRegistro" class="tarjeta">
+      <h2>Elige tu número</h2>
+      <p class="ayuda">
+        Cada número del <strong id="rangoMin">1</strong> al <strong id="rangoMax">1000</strong>
+        corresponde a un folio de boleto. Escribe el tuyo o deja que lo elija la suerte.
+      </p>
+
+      <form id="formulario" autocomplete="off" novalidate>
+        <label class="campo">
+          <span>Tu nombre <em>(opcional)</em></span>
+          <input type="text" id="nombre" maxlength="60" placeholder="Nombre y apellido" />
+        </label>
+
+        <label class="campo">
+          <span>Teléfono o correo <em>(opcional)</em></span>
+          <input type="text" id="contacto" maxlength="60" placeholder="Para localizarte si ganas" />
+        </label>
+
+        <label class="campo">
+          <span>Número del boleto</span>
+          <div class="fila-numero">
+            <input type="number" id="numero" inputmode="numeric" placeholder="Ej. 734" />
+            <button type="button" id="btnAleatorio" class="boton secundario">Aleatorio</button>
+          </div>
+        </label>
+
+        <p id="mensaje" class="mensaje" role="status" aria-live="polite"></p>
+
+        <button type="submit" class="boton primario">Generar mi boleto</button>
+      </form>
+
+      <p class="pie-tarjeta">
+        <button type="button" class="enlace" id="btnIrVerificar">Verificar un folio</button>
+        <span class="separador" aria-hidden="true">·</span>
+        <button type="button" class="enlace" id="btnIrAdmin">Boletos registrados</button>
+      </p>
+    </section>
+
+    <!-- ============ Vista: boleto generado ============ -->
+    <section id="vistaBoleto" class="tarjeta boleto" hidden>
+      <div class="boleto-encabezado">
+        <div>
+          <p class="etiqueta">Boleto</p>
+          <p class="folio" id="boletoFolio">—</p>
+        </div>
+        <div class="numero-grande" id="boletoNumero">—</div>
+      </div>
+
+      <div class="perforado" aria-hidden="true"><span></span></div>
+
+      <div class="boleto-cuerpo">
+        <div class="talon">
+          <p class="etiqueta">Talón</p>
+          <div class="qr" id="qrBoleto" aria-label="Código QR del boleto"></div>
+        </div>
+        <dl class="datos">
+          <div><dt>Participante</dt><dd id="boletoNombre">—</dd></div>
+          <div><dt>Contacto</dt><dd id="boletoContacto">—</dd></div>
+          <div><dt>Registrado</dt><dd id="boletoFecha">—</dd></div>
+          <div><dt>Sorteo</dt><dd id="boletoSorteo">—</dd></div>
+        </dl>
+      </div>
+
+      <p class="ayuda centrado" id="boletoAyuda">
+        Guarda o imprime este boleto. El QR contiene tu folio para verificarlo el día del sorteo.
+      </p>
+
+      <div class="acciones">
+        <button type="button" class="boton primario" id="btnImprimir">Imprimir / Guardar PDF</button>
+        <button type="button" class="boton secundario" id="btnDescargarQR">Descargar QR</button>
+        <button type="button" class="boton secundario" id="btnCompartir" hidden>Compartir</button>
+        <button type="button" class="boton fantasma" id="btnOtro">Registrar otro número</button>
+      </div>
+    </section>
+
+    <!-- ============ Vista: verificación ============ -->
+    <section id="vistaVerificar" class="tarjeta" hidden>
+      <h2>Verificar folio</h2>
+      <label class="campo">
+        <span>Folio o número</span>
+        <input type="text" id="folioBuscar" placeholder="KPR-2026-0734 o 734" />
+      </label>
+      <button type="button" class="boton primario" id="btnBuscar">Buscar</button>
+      <div id="resultadoVerificacion" class="resultado" role="status" aria-live="polite"></div>
+      <p class="pie-tarjeta">
+        <button type="button" class="enlace" id="btnVolverRegistro">Volver</button>
+      </p>
+    </section>
+
+    <!-- ============ Vista: administración ============ -->
+    <section id="vistaAdmin" class="tarjeta" hidden>
+      <h2>Boletos registrados</h2>
+      <p class="ayuda" id="resumenAdmin"></p>
+      <div class="tabla-envoltura">
+        <table class="tabla">
+          <thead>
+            <tr><th>Folio</th><th>Nº</th><th>Participante</th><th>Contacto</th><th>Fecha</th></tr>
+          </thead>
+          <tbody id="cuerpoTabla"></tbody>
+        </table>
+      </div>
+      <div class="acciones">
+        <button type="button" class="boton secundario" id="btnSortear">Sortear ganador</button>
+        <button type="button" class="boton secundario" id="btnExportar">Exportar CSV</button>
+        <button type="button" class="boton fantasma" id="btnBorrar">Borrar todo</button>
+      </div>
+      <div id="resultadoSorteo" class="resultado" role="status" aria-live="polite"></div>
+      <p class="pie-tarjeta">
+        <button type="button" class="enlace" id="btnVolverRegistro2">Volver</button>
+      </p>
+    </section>
+
+    <!-- ============ QR de acceso a la página ============ -->
+    <section class="tarjeta acceso no-imprimir" id="tarjetaAcceso">
+      <h2>QR de acceso</h2>
+      <p class="ayuda">Este es el código para entrar a esta página. Imprímelo o compártelo.</p>
+      <div class="qr" id="qrAcceso" aria-label="Código QR de acceso a la página"></div>
+      <p class="url" id="urlAcceso"></p>
+    </section>
+
+    <footer class="pie">
+      <p id="notaAlmacenamiento">
+        Los boletos se guardan en este dispositivo (almacenamiento del navegador).
+      </p>
+    </footer>
+  </main>
+
+  <script src="vendor/qrcode.js"></script>
+  <script src="vendor/qrcode_UTF8.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
